@@ -9,16 +9,12 @@
 No allocator hides behind the API. No global terminal state. No OS thread is created. Cells, events, commands, timers, read storage, and output storage belong to the caller. The portable core requires only libc. Copy both `charade.h` and `charade_damage.h` when vendoring the core; no separately compiled library is required.
 
 <p align="center">
-  <img src="docs/media/motion.gif" alt="charade analytic spring and transparent layer composition" width="840">
+  <a href="COMPONENTS.md"><img src="docs/media/dream/kitchen.gif" alt="Charade kitchen sink: animated stock components rendered by ESCapade" width="840"></a>
 </p>
 
-<p align="center">
-  <sub>Actual ANSI frames from <code>charade_motion</code>: closed-form spring motion, transparent cells, and stable z-order.</sub>
-</p>
+**[Explore the components →](COMPONENTS.md)** — individual animations, usage examples, and the rules of the road. All fourteen stock components, rendered from real Charade output through [ESCapade](https://github.com/StraylightRunMOO/spiritty/tree/feature/charade-x) in ObelMono Regular. No artists were harmed in the making of these screenshots.
 
-| Stock components | Animation, flex, layers, and mouse |
-|---|---|
-| [![Stock component gallery](docs/media/components.png)](docs/media/components.png) | [![Layered flex dashboard](docs/media/dashboard.png)](docs/media/dashboard.png) |
+[Static preview](docs/media/dream/kitchen.png) · [Lossless animation](docs/media/dream/kitchen.apng) · [Reproduce the captures](tools/dream/README.md).
 
 ### Extended graphical presentation (P5)
 
@@ -26,7 +22,7 @@ No allocator hides behind the API. No global terminal state. No OS thread is cre
 
 [Animated reference output](docs/media/effects.gif) · [Wire specification](docs/CHARADE-X.md) · [Effects and client integration contract](docs/CHARADE-X-effects.md) · [P5 verification](docs/P5_VERIFICATION.md).
 
-The optional `charade_x_screen.h` and `charade_fx.h` headers provide variant-aware 8-byte cells, negotiated binary/DCS presentation, and a software reference renderer using caller-supplied glyph coverage. Gradients, transforms, glow and client-local animation preserve logical cell geometry. The core ANSI path remains independent; the optional raster path uses libm. An optional ESCapade bridge and retained GLSL prototype live in a separate feature patch; production renderer wiring remains outstanding.
+The optional `charade_x_screen.h` and `charade_fx.h` headers provide variant-aware 8-byte cells, negotiated binary/DCS presentation, and a software reference renderer using caller-supplied glyph coverage. Gradients, transforms, glow and client-local animation preserve logical cell geometry. The core ANSI path remains independent; the optional raster path uses libm. The optional ESCapade bridge and retained GLSL presenter live on its `feature/charade-x` branch; the native production integration has been tested locally as a separate patch. Browser and physical-GPU verification remain outstanding.
 
 The earlier ANSI images are reproducible from the real example binaries with `tools/render_readme_media.py`; they are not hand-drawn interface mockups.
 
