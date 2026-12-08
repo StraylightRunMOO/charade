@@ -1,0 +1,17 @@
+workload,mode,median_ns,bytes_per_frame
+idle,full_receiver,14.22,0.000
+idle,sparse_receiver,14.21,0.000
+point,full_receiver,41308.55,44.000
+point,sparse_receiver,438.44,44.000
+8_points,full_receiver,46490.78,134.906
+8_points,sparse_receiver,2792.44,134.906
+64_points,full_receiver,51556.03,853.125
+64_points,sparse_receiver,18056.10,853.125
+512_points,full_receiver,120809.73,6327.297
+512_points,sparse_receiver,118166.84,6327.297
+rectangle,full_receiver,45088.53,211.000
+rectangle,sparse_receiver,6238.52,211.000
+uniform_full,full_receiver,88213.52,50.000
+uniform_full,sparse_receiver,86878.59,50.000
+ascii_full,full_receiver,217037.94,20191.000
+ascii_full,sparse_receiver,215591.61,20191.000

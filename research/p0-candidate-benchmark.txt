@@ -1,0 +1,18 @@
+SOURCE /mnt/data/charade-p0/charade
+charade benchmark; best of 7; -O3 -march=native recommended
+workload                      elapsed         latency          cycles        throughput
+utf8-width                   2.036 ms     1018.1 ns/op     2648.0 cyc/op       0.98 Munits/s
+rgb-to-256+16                0.176 ms       17.6 ns/op       45.7 cyc/op     113.59 Munits/s
+canvas-80x24                12.358 ms    61790.2 ns/op   160413.1 cyc/op      31.07 Munits/s
+diff-noop-80x24             35.139 ms    17569.5 ns/op    45611.9 cyc/op     109.28 Munits/s
+input-four-keys              1.373 ms      137.3 ns/op      356.3 cyc/op      29.14 Munits/s
+checksum=9856955 (optimizer barrier)
+SOURCE /mnt/data/charade-p0-final/charade
+charade benchmark; best of 7; -O3 -march=native recommended
+workload                      elapsed         latency          cycles        throughput
+utf8-width                   2.024 ms     1012.2 ns/op     2627.7 cyc/op       0.99 Munits/s
+rgb-to-256+16                0.176 ms       17.6 ns/op       45.7 cyc/op     113.52 Munits/s
+canvas-80x24                12.710 ms    63549.4 ns/op   164980.1 cyc/op      30.21 Munits/s
+diff-noop-80x24             44.213 ms    22106.5 ns/op    57390.3 cyc/op      86.85 Munits/s
+input-four-keys              1.740 ms      174.0 ns/op      451.8 cyc/op      22.99 Munits/s
+checksum=9856955 (optimizer barrier)

@@ -1,0 +1,9 @@
+pattern,marks,flat_row_ns,summary_row_ns,summary_tile_ns
+scatter,8,259.0,67.9,63.7
+scatter,64,726.1,690.7,387.4
+scatter,512,3606.3,3923.2,4110.9
+scatter,2048,6439.3,8518.5,9671.9
+contiguous,8,215.3,55.2,56.5
+contiguous,64,370.9,242.8,290.9
+contiguous,512,1439.2,1758.5,2147.8
+contiguous,2048,4882.6,6454.0,8577.4

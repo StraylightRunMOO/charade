@@ -1,0 +1,10 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: Cpp11
+IndentWidth: 4
+ColumnLimit: 100
+BreakBeforeBraces: Attach
+SortIncludes: CaseSensitive
+AlignConsecutiveMacros: AcrossEmptyLines
+...

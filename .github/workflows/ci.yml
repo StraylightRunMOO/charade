@@ -1,0 +1,128 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  strict:
+    name: ${{ matrix.os }} / ${{ matrix.compiler }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        compiler: [gcc, clang]
+        exclude:
+          - os: macos-latest
+            compiler: gcc
+    runs-on: ${{ matrix.os }}
+    env:
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure release
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark smoke
+        run: |
+          ./build/bench_charade
+          ./build/bench_extras
+      - name: Install and package
+        run: cmake --install build --prefix "${PWD}/stage"
+
+  capacity-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - cell: 8
+            paste: 32
+          - cell: 255
+            paste: 512
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict configurable-capacity property suite
+        run: |
+          gcc -std=c11 -pedantic -Wall -Wextra -Werror -O2 \
+            -DCHARADE_CELL_TEXT_CAP=${{ matrix.cell }} -DCHARADE_PASTE_CAP=${{ matrix.paste }} \
+            -Iinclude -Itests tests/charade_extras_impl.c tests/test_p0.c -lm -o test_p0_capacity
+          ./test_p0_capacity
+          gcc -std=c11 -pedantic -Wall -Wextra -Werror -O2 \
+            -DCHARADE_CELL_TEXT_CAP=${{ matrix.cell }} -DCHARADE_PASTE_CAP=${{ matrix.paste }} \
+            -Iinclude -Itests tests/charade_extras_impl.c tests/test_p2.c -lm -o test_p2_capacity
+          ./test_p2_capacity
+
+  asan-ubsan:
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSANITIZE=address,undefined
+      - run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+
+  tsan:
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSANITIZE=thread
+      - run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+
+  fuzz:
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCHARADE_BUILD_FUZZERS=ON -DCHARADE_BUILD_EXAMPLES=OFF -DCHARADE_BUILD_BENCHMARKS=OFF
+      - run: cmake --build build --parallel
+      - run: ./build/fuzz_utf8 -max_total_time=30 -print_final_stats=1
+
+  coverage:
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCHARADE_COVERAGE=ON -DCHARADE_NATIVE=OFF
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
+      - name: Coverage summary
+        run: |
+          python3 -m pip install gcovr
+          gcovr --root . --object-directory build --filter include/ --txt --print-summary
+
+  integrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 https://github.com/StraylightRunMOO/memento.git /tmp/memento
+      - run: git clone --depth 1 https://github.com/StraylightRunMOO/suspenders.h.git /tmp/suspenders
+      - run: git clone --depth 1 https://github.com/StraylightRunMOO/telnetty.h.git /tmp/telnetty
+      - name: Build real optional integrations
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCHARADE_BUILD_TESTS=OFF -DCHARADE_WITH_SUSPENDERS=ON \
+            -DCHARADE_SUSPENDERS_FORCE_POLL=ON -DCHARADE_WITH_TELNETTY=ON \
+            -DCHARADE_MEMENTO_INCLUDE_DIR=/tmp/memento/include \
+            -DCHARADE_SUSPENDERS_INCLUDE_DIR=/tmp/suspenders/include \
+            -DCHARADE_TELNETTY_INCLUDE_DIR=/tmp/telnetty/include
+          cmake --build build --parallel
+      - run: ./build/charade_suspenders > /dev/null

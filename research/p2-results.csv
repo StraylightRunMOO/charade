@@ -1,0 +1,25 @@
+group,workload,mode,iterations,median_ns,p95_batch_ns,bytes_per_op,checksum
+frame,noop,full,4000,58153.85,61291.38,0.00,0
+frame,noop,damage,4000,6.30,28.98,0.00,0
+frame,one-point,full,500,104267.27,120350.65,29.38,80060
+frame,one-point,damage,500,3409.66,4462.51,29.38,80060
+frame,eight-points,full,500,117609.38,132179.06,91.97,111485
+frame,eight-points,damage,500,27480.10,29740.57,91.97,111485
+frame,64-points,full,500,184717.55,200311.34,469.31,300155
+frame,64-points,damage,500,135535.92,146144.95,469.31,300155
+frame,40x10-box,full,500,113889.61,125993.31,316.95,223059
+frame,40x10-box,damage,500,33441.29,34965.08,316.95,223059
+frame,full-screen,full,100,430051.73,464182.18,19771.00,1990200
+frame,full-screen,damage,100,439078.24,530060.08,19771.00,1990200
+cell,inline-equal,matched,3000,16261.76,16418.60,0,0
+cell,cell8-equal,matched,3000,2754.71,2881.82,0,0
+cell,cell4-equal,matched,3000,1356.44,1439.81,0,0
+cell,encode8,matched,100,995478.92,1674882.41,0,734442391359
+cell,decode8,matched,100,205421.34,221406.03,0,2565
+cell,pack4,matched,100,34260.84,42800.72,0,731271497535
+cell,unpack4,matched,100,23153.50,25354.61,0,734442391359
+cell,cell16-equal,matched,3000,5733.62,5833.76,0,0
+cell,soa8-equal,matched,3000,2807.07,4219.09,0,0
+cell,encode16,matched,100,998900.37,1056706.21,0,2565
+cell,decode16,matched,100,395884.03,417320.05,0,2565
+# pool: styles=17/256 glyphs=2/16, allocated=7072 bytes; sizeof inline=38, cell8=8, cell4=4

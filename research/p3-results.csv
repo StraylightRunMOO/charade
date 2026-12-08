@@ -1,0 +1,14 @@
+kind,shape,count,baseline_ns,new_ns
+layout,flat,11,229.58,747.58
+cache,flat,11,827.03,813.35
+layout,flat,101,2397.86,7452.90
+cache,flat,101,8838.58,7928.62
+layout,flat,1001,23553.42,94083.37
+cache,flat,1001,93149.37,90423.16
+layout,deep,101,9657.43,10046.96
+layout,deep,1001,1154801.00,102775.00
+plan,unchanged,1001,0,4.71
+solver,split_pane,5,793.72,55.40
+solver,chain,10,9589.45,156.75
+solver,chain,50,602966.25,3457.50
+solver,chain,100,4943476.00,14241.50

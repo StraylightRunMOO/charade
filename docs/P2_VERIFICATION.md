@@ -1,0 +1,20 @@
+# Charade 0.1.0 — P2 verification
+
+Baseline: uploaded `steep-v0.1-p1.zip`; no external repository/tag. Mechanical rename and P2 source changes. Local host AMD EPYC 9V74 virtualized x86-64, GCC 14.2.0, Clang 17.0.0. Native release strict C11 `-pedantic -Wall -Wextra -Werror -O3 -march=native`; portable release CHARADE_NATIVE=OFF; Clang debug ASan/UBSan. 19/19 CTest suites each. P2 suite passes independently with CHARADE_CELL_TEXT_CAP=8 and 255; 231,923 existing libFuzzer UTF-8 executions in 6 seconds, no detected crash. CMake install generated renamed package and headers. P2 property test: 1000 exact byte-reference damage maps (odd dimensions, edge masks, duplicate marks, canaries, row index); 2000 matched retained frames with exact emitted bytes and snapshots, wide pairs, cursors, invalidation, sink error/recovery and invalid marked rows; 160000 cell positions round-tripped via 8/16-byte codecs and restricted 4-byte pack/unpack, capacity failure, invalid tokens; 10000 native compact canvas mutations with periodic exact reference comparisons. Moore LUT checked for permutation, adjacency including closing edge, inverse bit conversion. Existing P0/P1 suites unchanged other than mechanical rename. Not full Unicode or physical-terminal validation.
+
+## Benchmarks
+
+Run `cc -std=c11 -pedantic -Wall -Wextra -Werror -O3 -march=native -Iinclude research/bench_p2.c -o bench_p2 && ./bench_p2`. POSIX CLOCK_MONOTONIC, nine batch samples, median and maximum (empirical p95 of nine batch averages), warmup outside timed loop. 240x80; repeated frame loops, counting/sampling sink not terminal. Both frame variants apply identical operations to retained canvas, full variant scans all rows, damage variant includes marks and clears. Initial/reset outside measured loop. Equal aggregate bytes and sampling checksum per workload; exact byte correctness separately tested by property suite. No-op timing includes API/state checks and frame counter, not event loop, model update, display latency or terminal I/O. Dense full-screen variant uses a repeated ASCII fill; not representative of all styles. `research/p2-results.csv` contains measurements. Full retained compared to sparse, not P1 immediate path; full retained snapshots require copying modified frames.
+
+| 240×80 frame | Full | Damage | Bytes/frame |
+|---|---:|---:|---:|
+| No-op | 58.154 µs | 6.30 ns | 0 |
+| One point | 104.267 µs | 3.410 µs | 29.38 |
+| Eight points | 117.609 µs | 27.480 µs | 91.97 |
+| 64 points | 184.718 µs | 135.536 µs | 469.31 |
+| 40×10 box | 113.890 µs | 33.441 µs | 316.95 |
+| Full-screen fill | 430.052 µs | 439.078 µs | 19771 |
+
+Whole equal-buffer comparison (hot repeated buffers; `memcmp` via volatile function pointer prevents hoisting): inline 38-byte 16.262 µs; cell16 5.734 µs; cell8 2.755 µs; SoA8 2.807 µs; restricted cell4 1.356 µs. All operate on canonical equal arrays, not full renderer. 19,200 cells; mixed ASCII/CJK/combining/ZWJ, 17 styles and 2 pooled clusters. Shared preallocated interning storage 7,072 B (256 style and 16 glyph entries plus hash slots), descriptor excluded. Full grid encode8 ~995.5 µs, decode8 ~205.4 µs; encode16 ~998.9 µs, decode16 ~395.9 µs. Pack4 ~34.3 µs, unpack4 ~23.2 µs after encoding. Encode/decode include per-cell checked conversion, repeated pool lookup; not native compact canvas throughput. Converting every frame is counterproductive; native compact rendering remains required for end-to-end benefits. SoA is equality comparison only. No general claims about 4-byte coverage, high entropy styles, cache misses or ARM performance.
+
+P1 regression benchmark rerun against pre-rename P1 source: `research/p2-p1-reference.csv` and `research/p2-p1-regression.csv`. All 16 checksums equal. P2/P1 median latency ratio range 0.813–1.035 (max +3.5% for 240x80 composition; no claim of statistically significant improvement or regression). No full PTY, Windows/macOS/ARM, optional adapters, TSan or extended protocol test. Remaining P1 output-cost improvements and P2 adaptive, GPU and native compact renderer work documented in CHARADE.md.
